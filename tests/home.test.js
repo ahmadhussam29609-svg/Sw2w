@@ -100,7 +100,7 @@ function installWorld({ delay = 0 } = {}) {
       }
       return json({ results: page === '2' ? [movie(15, 'Page Two On Viu'), movie(11, 'On Netflix')] : [] });
     }
-    if (p === '/movie/now_playing') return json({ results: page === '1' ? [movie(31, 'In Cinemas Too')] : [] });
+    if (p === '/movie/now_playing') return json({ results: page === '1' ? [movie(31, 'In Cinemas Too'), movie(11, 'On Netflix')] : [] });
     if (p === '/movie/upcoming') return json({ results: page === '1' ? [movie(41, 'Future Film'), movie(42, 'Today Film'), movie(43, 'Past Film')] : [] });
     if (p === '/discover/tv' && !u.searchParams.get('with_watch_providers')) {
       return json({ results: page === '1' ? [
@@ -362,10 +362,11 @@ test('Di Pawagam: region=MY; Akan Datang: hanya tarikh selepas hari ini (filem &
   const calls = installWorld();
   const snap = await home.buildSnapshot();
   const np = calls.filter(u => u.pathname === '/3/movie/now_playing');
-  assert.ok(np.length >= 1 && np.length <= 2);
+  assert.ok(np.length >= 1 && np.length <= 3);
   assert.ok(np.every(u => u.searchParams.get('region') === 'MY'));
   assert.ok(calls.filter(u => u.pathname === '/3/movie/upcoming').every(u => u.searchParams.get('region') === 'MY'));
-  assert.deepEqual(snap.cinemas, ['movie-31']);
+  assert.deepEqual(snap.cinemas, ['movie-31'], 'filem yang sudah di Netflix MY (movie-11) tidak lagi disenaraikan di pawagam');
+  assert.ok(!snap.items['movie-11'].inCinemas);
   assert.equal(snap.items['movie-31'].releaseMY, PAST);
 
   const upM = snap.upcoming.movies.map(k => snap.items[k]);

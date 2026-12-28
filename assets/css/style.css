@@ -231,7 +231,7 @@ button { font: inherit; color: inherit; }
 /* Poster */
 /* Lebar kad tetap untuk SEMUA baris poster (trending, di pawagam, akan datang): kad tidak melebar walaupun
    senarai hanya ada 1 tajuk; senarai pendek dijajarkan ke kiri. Desktop: 5 kad bagi setiap paparan. */
-.poster-row { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(140px, 40vw, 180px); justify-content: start; gap: 14px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+.poster-row { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(140px, 40vw, 180px); justify-content: start; align-items: start; gap: 14px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
 @media (min-width: 1000px) {
   /* Lebar dikira dari lebar bekas (.container), bukan dari bilangan kad. */
   .section > .container { container-type: inline-size; }
