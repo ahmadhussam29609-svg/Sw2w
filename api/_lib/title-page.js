@@ -3,7 +3,7 @@
 const { SITE_URL } = require('./site');
 
 const KEY_RE = /^(movie|tv)-[1-9]\d{0,8}$/;
-const V = '20261225b';
+const V = '20261228a';
 const LOCAL_LOGO = ['netflix', 'disney', 'hbomax', 'primevideo'];
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

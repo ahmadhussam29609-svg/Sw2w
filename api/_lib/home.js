@@ -16,7 +16,7 @@ const { overviewMs, genreIdsOf } = require('./tmdb-i18n');
 const TMDB = 'https://api.themoviedb.org/3';
 const IMG = 'https://image.tmdb.org/t/p';
 // Naikkan apabila bentuk/peraturan snapshot berubah: versi lain dikira lapuk (dipulangkan, dibina semula di latar).
-const SNAPSHOT_VERSION = 6;
+const SNAPSHOT_VERSION = 7;
 
 const CONCURRENCY = 8;            // had panggilan TMDB serentak bagi satu binaan
 const BUILD_DEADLINE_MS = 60000;  // selepas ini calon yang belum disahkan diabaikan
@@ -517,18 +517,22 @@ const uniqRaw = (pages, max) => {
 };
 
 async function buildCinemas({ tmdb, dayKey }) {
-  const pages = await Promise.all([1, 2].map(page => tmdb.get('/movie/now_playing', { region: 'MY', language: 'en-US', page: String(page) })));
-  const raws = uniqRaw(pages, CINEMA_MAX);
+  // Calon lebih daripada CINEMA_MAX kerana filem yang sudah di platform dibuang di bawah.
+  const pages = await Promise.all([1, 2, 3].map(page => tmdb.get('/movie/now_playing', { region: 'MY', language: 'en-US', page: String(page) })));
+  const raws = uniqRaw(pages, CINEMA_MAX + 10);
   const items = await Promise.all(raws.map(async raw => {
     const it = baseItem(raw, 'movie', dayKey);
     it.isNew = false;
-    const d = await detailFor(tmdb, it, 'release_dates,videos,translations');
+    const d = await detailFor(tmdb, it, 'release_dates,videos,translations,watch/providers');
     it.releaseMY = (d && releaseDateMY(d.release_dates)) || raw.release_date || null;
+    it._streaming = Boolean(d) && providersFor(d['watch/providers'], 'MY').apps.some(a => !a.estimated);
     it.inCinemas = true;
     it.availableApps = [];
     return it;
   }));
-  return items.filter(it => !it.releaseMY || it.releaseMY <= dayKey); // sudah ditayangkan
+  // Sudah ditayangkan, dan belum di platform penstriman Malaysia: TMDB masih menyenaraikan filem sebagai
+  // now_playing beberapa minggu selepas ia berpindah dari pawagam ke platform.
+  return items.filter(it => (!it.releaseMY || it.releaseMY <= dayKey) && !it._streaming).slice(0, CINEMA_MAX);
 }
 
 // Akan Datang (Filem): minimum 10 tajuk dengan tarikh tayangan selepas hari ini. Sumber mengikut keutamaan:
