@@ -3,6 +3,7 @@
 function memdb() {
   const store = new Map(); // `${col}/${id}` -> data
   let auto = 0;
+  let queue = Promise.resolve(); // seperti Firestore, transaksi pada dokumen yang sama tidak bertindih
   const snap = (id, data) => ({ id, exists: data !== undefined, data: () => (data === undefined ? undefined : JSON.parse(JSON.stringify(data))) });
   const docRef = (col, id) => ({
     id,
@@ -28,7 +29,9 @@ function memdb() {
     },
     async runTransaction(fn) {
       const tx = { get: ref => ref.get(), set: (ref, d) => ref.set(d), update: (ref, d) => ref.update(d) };
-      return fn(tx);
+      const run = queue.then(() => fn(tx));
+      queue = run.catch(() => {});
+      return run;
     }
   };
   return db;

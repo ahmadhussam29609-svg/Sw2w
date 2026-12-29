@@ -3,12 +3,14 @@
 // jadi panggilan awam tidak boleh memaksa binaan tambahan.
 const { loadSnapshot, rebuild, isStale } = require('./_lib/home');
 const { cacheDb } = require('./_lib/providers');
+const { allowJob } = require('./_lib/schedule');
 
 const WARM_AFTER_MS = 2.5 * 3600 * 1000;
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!process.env.TMDB_API_KEY) return res.status(200).json({ ok: false, reason: 'no-key' });
+  if (!(await allowJob(req, res, 'warm', { perHour: 20 }))) return;
   const db = await cacheDb();
   const cur = await loadSnapshot(db);
   if (!isStale(cur, Date.now, WARM_AFTER_MS)) return res.status(200).json({ ok: true, built: false, builtAt: cur.builtAt });

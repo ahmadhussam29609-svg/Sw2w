@@ -25,7 +25,7 @@ function mockRes() {
   r.json = b => { r.body = b; return r; };
   return r;
 }
-const req = (o = {}) => ({ method: 'GET', query: {}, headers: { 'x-real-ip': o.ip || '203.0.113.9', ...(o.headers || {}) }, ...o });
+const req = (o = {}) => ({ method: 'GET', query: {}, ...o, headers: { 'content-type': 'application/json', 'x-real-ip': o.ip || '203.0.113.9', ...(o.headers || {}) } });
 const tmdbApp = id => ({ ...APPS[id], estimated: false, source: 'tmdb' });
 const ids = it => it.availableApps.map(a => `${a.id}:${a.source}`);
 

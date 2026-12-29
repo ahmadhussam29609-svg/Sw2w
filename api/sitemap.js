@@ -2,6 +2,7 @@
 const { loadSnapshot } = require('./_lib/home');
 const { cacheDb } = require('./_lib/providers');
 const { SITE_URL } = require('./_lib/site');
+const { crowded } = require('./_lib/ratelimit');
 const { KEY_RE } = require('./_lib/title-page');
 
 function sitemapXml(snap) {
@@ -14,6 +15,7 @@ function sitemapXml(snap) {
 }
 
 module.exports = async (req, res) => {
+  if (await crowded(req, res, 'sitemap', 20)) return;
   const snap = await loadSnapshot(await cacheDb()).catch(() => null);
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', snap ? 'public, s-maxage=3600, stale-while-revalidate=86400' : 'no-store');

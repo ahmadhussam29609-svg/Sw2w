@@ -3,12 +3,14 @@
 const { waitUntil } = require('@vercel/functions');
 const { getSnapshot } = require('./_lib/home');
 const { cacheDb } = require('./_lib/providers');
+const { crowded } = require('./_lib/ratelimit');
 
 module.exports = async (req, res) => {
   if (!process.env.TMDB_API_KEY) {
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({ v: 1, items: {}, tabs: [], platforms: [], my: { byApp: {}, categories: {} }, world: [], cinemas: [], upcoming: { movies: [], tv: [] }, hero: [] });
   }
+  if (await crowded(req, res, 'home')) return;
   try {
     const { snap, stale } = await getSnapshot({ db: await cacheDb(), waitUntil });
     if (!snap) throw new Error('no snapshot');

@@ -17,7 +17,7 @@ Production: https://sw2w.vercel.app (projek Vercel `prj_wdiDDregk5H3z5eAjeR4zde1
 ## Nama dalaman yang TIDAK boleh diubah
 
 Nama ini kekal dari zaman SPYSTORE dan masih digunakan oleh data sedia ada:
-- Koleksi Firestore `spystore_*`: `spystore_snapshot`, `spystore_viu_index`, `spystore_viu_map`, `spystore_disney_my`, `spystore_motn_my`, `spystore_manual_availability`, `spystore_ratelimit`.
+- Koleksi Firestore `spystore_*`: `spystore_snapshot`, `spystore_viu_index`, `spystore_viu_map`, `spystore_disney_my`, `spystore_motn_my`, `spystore_manual_availability`, `spystore_ratelimit`, `spystore_admin_log`.
 - Kunci localStorage sedia ada.
 
 ## Struktur
@@ -30,7 +30,9 @@ Nama ini kekal dari zaman SPYSTORE dan masih digunakan oleh data sedia ada:
   - `search-title.js`, `availability.js`, `trending.js`, `report.js`.
   - `title.js` (halaman `/title/movie-123`) dan `sitemap.js` (`/sitemap.xml`), melalui rewrite dalam `vercel.json`.
   - `_lib/`: TMDB, penyedia platform, Viu, Firebase, had kadar, sekatan Movie of the Night (`motn-guard.js`).
-- `admin.html`: halaman admin (dilindungi `ADMIN_API_KEY`).
+  - `admin-session.js`: tukar kunci admin kepada kuki sesi HttpOnly 8 jam. Menukar `ADMIN_API_KEY` membatalkan semua sesi.
+- `admin.html`: halaman admin (dilindungi `ADMIN_API_KEY`). Kunci tidak disimpan dalam pelayar.
+- `vercel.json` `git.deploymentEnabled`: cawangan `claude/**` tidak di-deploy sebagai pratonton, kerana pratonton berkongsi Firestore dengan production.
 - `tests/`: ujian `node --test`.
 
 ## Arahan
@@ -44,7 +46,7 @@ Jalankan `npm test` sebelum setiap commit.
 
 ## Pembolehubah persekitaran (di Vercel, bukan dalam repo)
 
-`TMDB_API_KEY`, `FIREBASE_SERVICE_ACCOUNT_JSON`, `STREAMING_AVAILABILITY_KEY`, `STREAMING_AVAILABILITY_PROVIDER`, `ADMIN_API_KEY`, `SITE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+`TMDB_API_KEY`, `FIREBASE_SERVICE_ACCOUNT_JSON`, `STREAMING_AVAILABILITY_KEY`, `STREAMING_AVAILABILITY_PROVIDER`, `ADMIN_API_KEY`, `SITE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `CRON_SECRET` (pilihan: jika ditetapkan, `warm` dan `viu-sync` hanya menerima panggilan Vercel).
 Jangan ubah nilai env Vercel tanpa kebenaran.
 
 ## Pengesahan selepas merge
