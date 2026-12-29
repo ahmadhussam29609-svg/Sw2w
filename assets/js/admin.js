@@ -1,7 +1,7 @@
 /* Admin SW2W: indeks ketersediaan manual (tiada kedai) */
 (() => {
   'use strict';
-  const KEY = 'spystore_admin_key';
+  const OLD_KEY = 'spystore_admin_key'; // versi lama menyimpan kunci di sini: dibuang semasa dimuat
   const $ = s => document.querySelector(s);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -9,9 +9,9 @@
   function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, 3000); }
 
   async function api(url, opts = {}) {
-    const r = await fetch(url, { ...opts, headers: { 'Content-Type': 'application/json', 'x-admin-key': sessionStorage.getItem(KEY) || '', ...(opts.headers || {}) } });
+    const r = await fetch(url, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } });
     const j = await r.json().catch(() => ({}));
-    if (r.status === 401) { logout(); throw new Error('Wrong admin key.'); }
+    if (r.status === 401) { show('login'); throw new Error(opts.headers ? 'Wrong admin key.' : 'Your session has ended. Sign in again.'); }
     if (!r.ok) { const err = new Error(j.error || `Error ${r.status}`); err.errors = j.errors; throw err; }
     return j;
   }
@@ -23,7 +23,10 @@
     $('#logoutBtn').hidden = view === 'login';
   }
 
-  function logout() { sessionStorage.removeItem(KEY); show('login'); }
+  async function logout() {
+    try { await api('/api/admin-session', { method: 'DELETE' }); show('login'); }
+    catch (err) { toast(`Could not log out: ${err.message}`); }
+  }
 
   /* Ketersediaan manual (/api/availability) */
   let avail = { platforms: [], entries: [], picked: null, hits: [] };
@@ -89,19 +92,29 @@
     } catch (err) { toast(err.message); }
   }
 
-  function route() {
-    if (!sessionStorage.getItem(KEY)) return show('login');
-    show('availability');
-    loadAvail().then(availFromHash).catch(e => toast(e.message));
+  // Kuki sesi tidak boleh dibaca oleh skrip, jadi pelayan yang menentukan sama ada sesi masih sah.
+  let signedIn = false;
+  async function route() {
+    try { await loadAvail(); signedIn = true; show('availability'); availFromHash(); }
+    catch (e) { if (signedIn || !/session/.test(e.message)) toast(e.message); }
+  }
+
+  // Salinan sandaran entri manual sebagai fail JSON.
+  function backup() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ savedAt: new Date().toISOString(), entries: avail.entries }, null, 2)], { type: 'application/json' }));
+    a.download = `sw2w-availability-${fmtDay(Date.now())}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
 
   $('#loginForm').addEventListener('submit', async e => {
     e.preventDefault();
-    sessionStorage.setItem(KEY, $('#adminKey').value.trim());
-    try { await api('/api/availability'); $('#adminKey').value = ''; route(); }
+    try { await api('/api/admin-session', { method: 'POST', headers: { 'x-admin-key': $('#adminKey').value.trim() } }); $('#adminKey').value = ''; route(); }
     catch (err) { toast(err.message); }
   });
   $('#logoutBtn').addEventListener('click', logout);
+  $('#availBackup').addEventListener('click', backup);
   $('#availForm').addEventListener('submit', saveAvail);
   $('#availSearchBtn').addEventListener('click', () => availSearch($('#availQuery').value));
   $('#availQuery').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); availSearch($('#availQuery').value); } });
@@ -112,6 +125,7 @@
     try { await api(`/api/availability?id=${encodeURIComponent(b.dataset.availDel)}`, { method: 'DELETE' }); toast('Entry deleted.'); await loadAvail(); }
     catch (err) { toast(err.message); }
   });
+  try { sessionStorage.removeItem(OLD_KEY); } catch { /* abaikan */ }
   window.addEventListener('hashchange', route);
   route();
 })();

@@ -4,12 +4,14 @@
 const { getDb } = require('./_lib/firebase');
 const { createTmdb } = require('./_lib/home');
 const { syncViu } = require('./_lib/viu');
+const { allowJob } = require('./_lib/schedule');
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!process.env.TMDB_API_KEY) return res.status(200).json({ ok: false, reason: 'no-key' });
   const db = getDb();
   if (!db) return res.status(200).json({ ok: false, reason: 'no-db' });
+  if (!(await allowJob(req, res, 'viu', { db }))) return;
   try {
     const r = await syncViu({ db, tmdb: createTmdb() });
     return res.status(200).json(r);

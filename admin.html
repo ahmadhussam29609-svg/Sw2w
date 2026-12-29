@@ -67,7 +67,7 @@
   <main class="container admin-wrap">
     <section id="loginView" class="card login">
       <h1 style="font-size:1.4rem">Admin sign in</h1>
-      <p class="muted">Enter your admin key (the <code>ADMIN_API_KEY</code> value in Vercel).</p>
+      <p class="muted">Enter your admin key (the <code>ADMIN_API_KEY</code> value in Vercel). You stay signed in for 8 hours.</p>
       <form id="loginForm" class="form">
         <div class="field"><label for="adminKey">Admin key</label><input id="adminKey" type="password" autocomplete="current-password" required></div>
         <button class="btn btn-primary btn-block" type="submit">Sign in</button>
@@ -77,6 +77,7 @@
     <section id="availabilityView" hidden>
       <div class="toolbar">
         <div><h1 style="font-size:1.4rem;margin:0">Ketersediaan manual</h1><p class="muted" style="margin:0">Manual availability: add a platform the automatic sources miss, or hide a wrong one.</p></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="availBackup">Download backup</button>
       </div>
       <form class="card avail-form" id="availForm" autocomplete="off">
         <div class="field avail-search">
@@ -101,6 +102,6 @@
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-  <script src="/assets/js/admin.js?v=20261224c" defer></script>
+  <script src="/assets/js/admin.js?v=20261229a" defer></script>
 </body>
 </html>

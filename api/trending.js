@@ -3,10 +3,12 @@
 const { waitUntil } = require('@vercel/functions');
 const { getSnapshot, expandTrending, todayMY } = require('./_lib/home');
 const { cacheDb } = require('./_lib/providers');
+const { crowded } = require('./_lib/ratelimit');
 
 module.exports = async (req, res) => {
   const empty = { day: todayMY(), items: [], byApp: {}, categories: {} };
   if (!process.env.TMDB_API_KEY) return res.status(200).json(empty);
+  if (await crowded(req, res, 'trending')) return;
   try {
     const { snap, stale } = await getSnapshot({ db: await cacheDb(), waitUntil });
     if (!snap) throw new Error('no snapshot');
