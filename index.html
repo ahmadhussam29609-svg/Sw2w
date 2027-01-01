@@ -36,7 +36,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="preconnect" href="https://image.tmdb.org">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261228a">
+  <link rel="preload" as="fetch" href="/api/home" crossorigin>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20270101a">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -71,7 +72,7 @@
         <form class="search" id="searchForm" role="search">
           <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <label for="searchInput" class="sr-only" data-i18n="search.label">Search films or series</label>
-          <input id="searchInput" type="search" data-i18n-placeholder="search.placeholder" placeholder="e.g. Squid Game, Moana 2, The Last of Us…" autocomplete="off" maxlength="100" enterkeyhint="search">
+          <input id="searchInput" name="q" type="search" data-i18n-placeholder="search.placeholder" placeholder="e.g. Squid Game, Moana 2, The Last of Us…" autocomplete="off" maxlength="100" enterkeyhint="search">
           <button type="submit" class="btn btn-primary" data-i18n="search.button">Search</button>
         </form>
         <div class="suggestions" id="suggestions"></div>
@@ -189,6 +190,6 @@
   <script src="/assets/vendor/SplitText.min.js?v=3.15.1" defer></script>
   <script src="/assets/vendor/lenis.min.js?v=1.3.32" defer></script>
   <script src="/assets/vendor/motion.min.js?v=15.0.3" defer></script>
-  <script src="/assets/js/anim.js?v=20261225b" defer></script>
+  <script src="/assets/js/anim.js?v=20270101a" defer></script>
 </body>
 </html>

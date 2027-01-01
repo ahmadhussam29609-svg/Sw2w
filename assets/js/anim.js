@@ -114,7 +114,7 @@
     });
     mo.observe(h, { childList: true });
   }
-  document.querySelectorAll('main h1, main h2:not(#searchTitle)').forEach(setupHeading);
+  document.querySelectorAll('main h2:not(#searchTitle)').forEach(setupHeading);
 
   // ---------- 3. Kad: Motion ----------
   var animate = Motion.animate, inView = Motion.inView, hover = Motion.hover;
